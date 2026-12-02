@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NextGen PrimeWay - API Testing</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 650px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #f4f6f9;
+    }
+
+    .container {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      box-sizing: border-box;
+    }
+
+    button {
+      padding: 11px 15px;
+      margin: 6px 4px 6px 0;
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      background: #1d4ed8;
+      color: white;
+    }
+
+    button:disabled {
+      background: #999;
+      cursor: not-allowed;
+    }
+
+    #logout {
+      background: #dc2626;
+    }
+
+    pre {
+      background: #111827;
+      color: #d1fae5;
+      padding: 15px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2>NextGen PrimeWay</h2>
+    <h3>Authentication & RBAC Testing</h3>
+
+    <h4>Employee Login</h4>
+
+    <input id="email" type="email" placeholder="Employee Email" />
+    <input id="password" type="password" placeholder="Password" />
+
+    <button id="login">Login & Verify</button>
+    <button id="logout" disabled>Logout</button>
+
+    <hr />
+
+    <h4>Test Protected APIs</h4>
+
+    <button class="api-test" data-endpoint="/api/protected" disabled>Test Authentication</button>
+    <button class="api-test" data-endpoint="/api/admin" disabled>Test Admin</button>
+    <button class="api-test" data-endpoint="/api/surveyor" disabled>Test Surveyor</button>
+    <button class="api-test" data-endpoint="/api/operation-head" disabled>Test Operation Head</button>
+    <button class="api-test" data-endpoint="/api/ceo" disabled>Test CEO</button>
+
+    <h4>API Response</h4>
+    <pre id="result">Please login first...</pre>
+  </div>
+
+  <script type="module">
+    import { auth, authReady } from "./src/firebase.js";
+
+    import {
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "firebase/auth";
+
+    const result = document.getElementById("result");
+    const loginButton = document.getElementById("login");
+    const logoutButton = document.getElementById("logout");
+    const apiButtons = document.querySelectorAll(".api-test");
+
+    const API_BASE_URL = "http://127.0.0.1:8787";
+
+    await authReady;
+
+    function setApiButtons(enabled) {
+      apiButtons.forEach(button => {
+        button.disabled = !enabled;
+      });
+    }
+
+    // Restore UI according to Firebase login state
+    onAuthStateChanged(auth, (user) => {
+      loginButton.disabled = !!user;
+      logoutButton.disabled = !user;
+      setApiButtons(!!user);
+
+      if (user) {
+        result.textContent = "Existing Firebase session detected. You can test APIs.";
+      }
+    });
+
+    // Login
+    loginButton.addEventListener("click", async () => {
+      result.textContent = "Logging in...";
+
+      try {
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+
+        if (!email || !password) {
+          result.textContent = "Please enter email and password.";
+          return;
+        }
+
+        const credential = await signInWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+
+        const token = await credential.user.getIdToken(true);
+
+        const response = await fetch(
+          `${API_BASE_URL}/api/protected`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
+        );
+
+        const data = await response.json();
+
+        result.textContent = JSON.stringify({
+          status: response.status,
+          response: data
+        }, null, 2);
+
+        if (!response.ok) {
+          setApiButtons(false);
+          return;
+        }
+
+        setApiButtons(true);
+        loginButton.disabled = true;
+        logoutButton.disabled = false;
+
+      } catch (error) {
+        setApiButtons(false);
+        result.textContent = error.code
+          ? `${error.code}: ${error.message}`
+          : error.message;
+      }
+    });
+
+    // Role-based API testing
+    apiButtons.forEach(button => {
+      button.addEventListener("click", async () => {
+        try {
+          const user = auth.currentUser;
+
+          if (!user) {
+            result.textContent = "Please login first.";
+            setApiButtons(false);
+            return;
+          }
+
+          result.textContent = "Testing API...";
+
+          const token = await user.getIdToken();
+
+          const response = await fetch(
+            `${API_BASE_URL}${button.dataset.endpoint}`,
+            {
+              headers: {
+                Authorization: `Bearer ${token}`
+              }
+            }
+          );
+
+          const data = await response.json();
+
+          result.textContent = JSON.stringify({
+            endpoint: button.dataset.endpoint,
+            status: response.status,
+            response: data
+          }, null, 2);
+
+        } catch (error) {
+          result.textContent = error.message;
+        }
+      });
+    });
+
+    // Logout
+    logoutButton.addEventListener("click", async () => {
+      try {
+        await signOut(auth);
+
+        setApiButtons(false);
+        loginButton.disabled = false;
+        logoutButton.disabled = true;
+
+        result.textContent = "Successfully logged out.";
+
+      } catch (error) {
+        result.textContent = error.message;
+      }
+    });
+  </script>
+</body>
+</html>

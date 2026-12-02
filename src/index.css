@@ -1,0 +1,157 @@
+
+@import "tailwindcss";
+
+:root {
+  font-family: Inter, Arial, sans-serif;
+  color: #263238;
+  background: #F4F6F8;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  text-decoration: none;
+}
+
+::selection {
+  background: #195480;
+  color: white;
+}
+
+/* =========================================
+   SURVEY REPORT PRINT / PDF SETTINGS
+========================================= */
+
+
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Hide everything outside the survey modal */
+  body * {
+    visibility: hidden !important;
+  }
+
+  #survey-print-modal,
+  #survey-print-modal * {
+    visibility: visible !important;
+  }
+
+  /* IMPORTANT: Convert fixed modal into normal document flow */
+  #survey-print-modal {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+
+    background: white !important;
+    transform: none !important;
+  }
+
+  /* Report wrapper */
+  #survey-print-area {
+    position: static !important;
+    display: block !important;
+
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  /* Hide action buttons */
+  .no-print {
+    display: none !important;
+  }
+
+  /* Remove scrolling restrictions inside report */
+  #survey-print-area .overflow-hidden,
+  #survey-print-area .overflow-y-auto,
+  #survey-print-area .overflow-auto {
+    overflow: visible !important;
+  }
+
+  #survey-print-area .sticky {
+    position: static !important;
+  }
+
+  /* Images */
+  #survey-print-area img {
+    max-width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+
+  /* Tables */
+  #survey-print-area table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  #survey-print-area tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Preserve colors */
+  #survey-print-area {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
