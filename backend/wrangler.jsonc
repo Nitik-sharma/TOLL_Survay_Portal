@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nextgen-survey-backend",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-17",
+  "observability": {
+    "enabled": true,
+  },
+  "vars": {
+    "FIREBASE_PROJECT_ID": "tollsurvery",
+  },
+}
