@@ -10,7 +10,7 @@ import { auth, authReady } from "../firebase";
 
 const AuthContext = createContext(null);
 
-const API_BASE_URL = "http://127.0.0.1:8787";
+const API_BASE_URL ="https://nextgen-survey-backend.adminnextgenprimewaysolution26.workers.dev";
 
 async function verifyEmployee(firebaseUser) {
   const token = await firebaseUser.getIdToken();
