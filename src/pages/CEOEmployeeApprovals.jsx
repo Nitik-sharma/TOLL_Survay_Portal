@@ -16,7 +16,8 @@ import {
 import { auth } from "../firebase";
 import { useAuth } from "../context/AuthContext";
 
-const API_URL = "http://127.0.0.1:8787";
+const API_URL =
+  "https://nextgen-survey-backend.adminnextgenprimewaysolution26.workers.dev";
 
 const tabs = [
   { label: "Pending", value: "PENDING", icon: Clock },

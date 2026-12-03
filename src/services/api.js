@@ -1,7 +1,7 @@
 
 import { auth } from "../firebase";
 
-const API_BASE_URL = "http://127.0.0.1:8787";
+const API_BASE_URL = "https://nextgen-survey-backend.adminnextgenprimewaysolution26.workers.dev";
 
 // Get Firebase ID token of currently logged-in user
 async function getAuthToken() {
